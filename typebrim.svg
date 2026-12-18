@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="300" height="64" viewBox="0 0 300 64" role="img" aria-label="Typebrim">
-  <rect width="64" height="64" rx="13" fill="#111214"/>
+  <rect width="64" height="64" rx="13" stroke="#696a6f" stroke-width="2" fill="#111214"/>
   <path d="M8 13h35v12H32v27H20V25H8Z" fill="#fff8e8"/>
   <path d="M46 13h11v12H46Z" fill="#ff5619"/>
-  <g fill="#111214" fill-rule="evenodd">
+  <g fill="#f2f3f5" fill-rule="evenodd">
     <path d="M75 11h29v8H94v27h-9V19H75Z"/>
     <path d="M103 20h9.5l6 15.7 6-15.7h9.3l-16 36H108l5.8-10Z"/>
     <path d="M135 20h8v2.6c1.6-2 4.8-3.3 8-3.3 7.3 0 12.8 5.8 12.8 13.7s-5.5 13.7-12.8 13.7c-3.2 0-6.1-1.2-7.7-3.2V56H135Zm8 13a6.15 6.15 0 1 0 12.3 0 6.15 6.15 0 1 0-12.3 0Z"/>
