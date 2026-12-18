@@ -1,34 +1,15 @@
 import { chromium } from "@playwright/test";
-import { readFile, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { mux } from "./film/mux.mjs";
+import { record } from "./film/record.mjs";
 import { movie } from "./film/story.mjs";
 const width = 1600,
   height = 900,
   fps = 30,
   seconds = 22;
-const input = async (path, type) =>
-  "data:" + type + ";base64," + (await readFile(path)).toString("base64");
-const assets = {};
-for (const key of [
-  "welcome",
-  "selection",
-  "suite",
-  "css-preview",
-  "retest",
-  "result",
-])
-  assets[key] = await input(
-    (process.env.TYPEBRIM_CAPTURES ?? "captures") + "/" + key + ".png",
-    "image/png",
-  );
-assets.brand = await input("public/typebrim.svg", "image/svg+xml");
-for (const font of ["geist", "geist-mono"])
-  assets[font] = await input(
-    `node_modules/@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`,
-    "font/woff2",
-  );
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 try {
+  const assets = await record(browser);
   const page = await browser.newPage({ viewport: { width, height } });
   await page.route("http://localhost/**", (r) =>
     r.fulfill({
@@ -39,7 +20,7 @@ try {
   await page.goto("http://localhost/");
   const poster = await page.evaluate(movie, { assets, width, height, fps });
   const decode = (x) => Buffer.from(x.split(",")[1], "base64");
-  await writeFile("public/poster.webp", decode(poster));
+
   if (!process.argv.includes("--proof")) {
     const chunks = [];
     await page.exposeFunction("emitFrame", (chunk) => chunks.push(chunk));
@@ -72,13 +53,13 @@ try {
           width: canvas.width,
           height: canvas.height,
           framerate: fps,
-          bitrate: 1820000,
+          bitrate: 2010000,
           latencyMode: "quality",
           hardwareAcceleration: "prefer-software",
         });
         for (let i = 0; i < seconds * fps; i++) {
           if (failed) throw Error(failed);
-          window.paint(i / fps);
+          await window.paint(i / fps);
           const frame = new VideoFrame(canvas, {
             timestamp: Math.round((i * 1e6) / fps),
             duration: Math.round(1e6 / fps),
@@ -116,7 +97,7 @@ try {
       c.height = 1350;
       const ctx = c.getContext("2d");
       for (const [i, t] of [
-        1, 3, 5.7, 8.7, 13.9, 15.9, 18.15, 21.5,
+        1, 3.6, 6.6, 9.4, 12.6, 15.9, 18.15, 21.5,
       ].entries()) {
         const seek = new Promise((ok) => (v.onseeked = ok));
         v.currentTime = t;
@@ -127,6 +108,7 @@ try {
       return c.toDataURL("image/jpeg", 0.88);
     });
     await writeFile("public/demo.webm", file);
+    await writeFile("public/poster.webp", decode(poster));
     console.log(proof);
   } else console.log(await page.evaluate(() => window.proof()));
 } finally {

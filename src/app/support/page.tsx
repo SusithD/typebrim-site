@@ -26,10 +26,14 @@ export default function SupportPage() {
           content: (
             <p>
               Enter a longer version of your label in the homepage tester. Try a
-              phrase with spaces, then a long identifier without spaces. Compare
-              how each fits in the example. Your custom text stays in your
-              browser. See the <a href={pathFor("/privacy")}>privacy notice</a>{" "}
-              for details.
+              phrase with spaces, then a long identifier without spaces. The
+              comparison table shows each sample on one line. Select a row to
+              try it. Change the container width by dragging the square handle,
+              moving the slider or entering a pixel value. The zoom percentage
+              only affects the preview. Use Preview wrap to see the label on
+              multiple lines, then View CSS to copy the rules. Your custom text
+              stays in your browser. See the{" "}
+              <a href={pathFor("/privacy")}>privacy notice</a> for details.
             </p>
           ),
         },

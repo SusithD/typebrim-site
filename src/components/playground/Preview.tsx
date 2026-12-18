@@ -1,54 +1,98 @@
-import { type CSSProperties, useRef, useState, useLayoutEffect } from "react";
-import { CheckCircle2, TriangleAlert, WrapText, Undo2 } from "lucide-react";
-import { variants, initial } from "./model";
+import {
+  useRef,
+  useState,
+  useLayoutEffect,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
+import {
+  CheckCircle2,
+  TriangleAlert,
+  WrapText,
+  Undo2,
+  Scan,
+} from "lucide-react";
+import { type Settings, clamp, typeStyle } from "./model";
 import s from "./playground.module.css";
 export function Preview({
   config,
-  toggle,
+  update,
+  children,
 }: {
-  config: typeof initial;
-  toggle: () => void;
+  config: Settings;
+  update: (v: Partial<Settings>) => void;
+  children: ReactNode;
 }) {
-  const { text, width, variant, wrap } = config;
-  const { font, weight, padding } = variants[variant];
+  const { text, width, variant, wrap, padding, font, weight } = config;
   const ref = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ overflow: 0, scale: 1, ready: false });
+  const natural = useRef<HTMLSpanElement>(null);
+  const drag = useRef<{ x: number; width: number; scale: number } | null>(null);
+  const [zoom, setZoom] = useState(true);
+  const [size, setSize] = useState({
+    overflow: 0,
+    scale: 1,
+    required: 0,
+    canZoom: false,
+    ready: false,
+  });
   useLayoutEffect(() => {
     const node = ref.current!,
-      stage = box.current!;
+      stage = box.current!,
+      line = natural.current!;
     let active = true;
     function measure() {
       if (!active) return;
       const overflow = Math.max(0, node.scrollWidth - node.clientWidth);
       const scale = Math.min(
-        1,
-        (stage.clientWidth - 42) / (width + Math.min(overflow, 116)),
+        zoom && stage.clientWidth > 560 ? 1.5 : 1,
+        (stage.clientWidth - 54) / (width + Math.min(overflow, 144)),
       );
-      setSize({ overflow, scale, ready: true });
+      setSize({
+        overflow,
+        canZoom:
+          stage.clientWidth > 560 &&
+          stage.clientWidth - 54 > width + Math.min(overflow, 144),
+        scale,
+        required: Math.round(line.getBoundingClientRect().width),
+        ready: true,
+      });
     }
     const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    observer.observe(stage);
+    [node, stage, line].forEach((e) => observer.observe(e));
     document.fonts.ready.then(measure);
     measure();
     return () => {
       active = false;
       observer.disconnect();
     };
-  }, [text, width, wrap, variant]);
-  const { overflow, scale, ready } = size;
-  const shift = Math.min(overflow, 116);
+  }, [text, width, wrap, variant, padding, font, weight, zoom]);
+  const { overflow, scale, ready, required } = size;
+  const shift = Math.min(overflow, 144);
   return (
     <section className={s.preview} aria-label="Live preview">
       <div className={s.previewBar}>
-        <span>
-          <i />
-          Live preview
-        </span>
-        <span>{Math.round(scale * 100)}% zoom</span>
+        {children}
+        <button
+          className={s.zoom}
+          aria-label={Math.round(scale * 100) + "% preview scale"}
+          disabled={!size.canZoom}
+          aria-pressed={zoom}
+          title={
+            size.canZoom
+              ? "Toggle magnification"
+              : "Preview scaled to available space"
+          }
+          onClick={() => setZoom(!zoom)}
+        >
+          <Scan size={15} />
+          {Math.round(scale * 100)}%
+        </button>
       </div>
       <div className={s.canvas} ref={box}>
+        <div className={s.measure} aria-hidden="true" style={typeStyle(config)}>
+          <span ref={natural}>{text}</span>
+        </div>
         <div
           className={s.frame}
           style={
@@ -68,11 +112,7 @@ export function Preview({
             className={s.specimen}
             data-kind={variant}
             data-fail={!!overflow}
-            style={{
-              fontSize: font,
-              fontWeight: weight,
-              paddingInline: padding,
-            }}
+            style={{ ...typeStyle(config), paddingInline: padding }}
           >
             <div
               data-testid="measured-text"
@@ -95,46 +135,68 @@ export function Preview({
               </div>
             )}
           </div>
+          {overflow > 0 && <div className={s.edge} />}
           {overflow > 0 && (
-            <div className={s.edge}>
-              <b />
-              <b />
-            </div>
-          )}
-          {overflow > 0 && (
-            <div className={s.excess} style={{ width: shift }}>
+            <div
+              className={s.excess}
+              data-truncated={overflow > shift}
+              style={{ width: shift }}
+            >
               <span>+{overflow} px</span>
             </div>
           )}
+          <div
+            aria-hidden="true"
+            title="Drag to change width"
+            data-testid="width-handle"
+            className={s.handle}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              drag.current = { x: e.clientX, width, scale };
+            }}
+            onPointerMove={(e) => {
+              const d = drag.current;
+              if (d && e.currentTarget.hasPointerCapture(e.pointerId))
+                update({
+                  width: clamp(d.width + (e.clientX - d.x) / d.scale, "width"),
+                });
+            }}
+            onLostPointerCapture={() => {
+              drag.current = null;
+            }}
+          />
         </div>
       </div>
       <div className={s.result}>
-        <output aria-live="polite" data-testid="verdict">
+        <output aria-live="polite" data-testid="verdict" data-fail={!!overflow}>
           {!text.trim() ? (
             "Enter some text"
           ) : !ready ? (
             "Measuring…"
           ) : overflow ? (
             <>
-              <TriangleAlert size={18} />
+              <TriangleAlert size={16} />
               Clipped by {overflow} px
             </>
           ) : (
             <>
-              <CheckCircle2 size={18} />
+              <CheckCircle2 size={16} />
               Text fits
             </>
           )}
         </output>
-        <button disabled={!text.trim()} onClick={toggle}>
+        <span>
+          {required} px text · {width - 2 * padding} px available
+        </span>
+        <button disabled={!text.trim()} onClick={() => update({ wrap: !wrap })}>
           {wrap ? (
             <>
-              <Undo2 size={16} />
+              <Undo2 size={15} />
               Undo wrap
             </>
           ) : (
             <>
-              <WrapText size={17} />
+              <WrapText size={16} />
               Preview wrap
             </>
           )}

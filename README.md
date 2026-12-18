@@ -14,7 +14,7 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:
 - src/components/playground holds the interactive preview, Radix preset selector and CSS generation. ResizeObserver and font readiness keep measurements current. Zoom scales only the drawing. The reported values use CSS pixels before scaling.
 - src/components/Guide shares article structure across privacy and support. The lab keeps stable test IDs for the extension.
 - scripts/export.mjs preserves the original .html URLs. public contains the finished video and poster. Rebuilding the website requires no private files.
-- The optional film generator uses WebCodecs and six synthetic panel captures from the extension tests. To regenerate, point TYPEBRIM_CAPTURES at that local directory and run `node scripts/film.mjs`. Keep captures outside version control.
+- The film generator captures the real exported playground using Playwright. After building, run `node scripts/film.mjs` with a Chromium binary supporting WebCodecs. Rebuild after recording to include the new poster and film. The silent recording follows typing, resizing, previewing a wrap and copying the resulting CSS.
 
 ## Check and deploy
 

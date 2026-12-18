@@ -6,29 +6,44 @@ import s from "./home.module.css";
 export default function Home() {
   return (
     <div className="shell">
-      <section className={s.intro}>
-        <h1>
-          Will your text <span>fit?</span>
-        </h1>
-        <p>Stress-test a label, measure the overflow and try a CSS fix.</p>
-      </section>
+      <h1 className="visuallyHidden">Text overflow playground</h1>
       <Playground />
       <section className={s.demo} id="demo">
+        <Film />
         <div>
-          <p className={s.label}>
-            <i />
-            Typebrim for Chrome
-          </p>
-          <h2>Test the real thing.</h2>
+          <span>Walkthrough · 22 seconds</span>
+          <h2>Find the width that works.</h2>
           <p>
-            Pick a label on your page and try six longer versions. Preview a
-            fix, undo it, or turn the result into a Playwright check.
+            Try a longer label. Drag the width handle or enter a value, turn on
+            wrapping, then inspect the CSS.
           </p>
+          <details className={s.transcript}>
+            <summary>Read the walkthrough</summary>
+            <ol>
+              <li>
+                The checkout label runs past the dashed line. The orange text
+                marks the part that would be hidden.
+              </li>
+              <li>
+                Replace the label with “Confirm your payment”. Move the
+                container width slider to the right until the text fits, then
+                narrow it until the warning returns.
+              </li>
+              <li>
+                Select <strong>Preview wrap</strong>. The button grows taller,
+                the whole label appears and the result changes to “Text fits”.
+              </li>
+              <li>
+                Select <strong>View CSS</strong>, then <strong>Copy CSS</strong>
+                . Test the copied rules with the font and padding used by your
+                own component.
+              </li>
+            </ol>
+          </details>
           <a href={pathFor("/lab")}>
-            Explore the layout lab <ArrowUpRight size={18} />
+            Explore the extension test cases <ArrowUpRight size={15} />
           </a>
         </div>
-        <Film />
       </section>
     </div>
   );

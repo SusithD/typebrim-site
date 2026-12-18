@@ -17,9 +17,28 @@ export const initial = {
   width: 216,
   variant: "Button" as Variant,
   wrap: false,
+  ...variants.Button,
 };
-export function cssFor({ width, wrap, variant }: typeof initial) {
-  const { padding, font, weight } = variants[variant];
+export type Settings = typeof initial;
+export const limits = {
+  width: [120, 400],
+  padding: [0, 40],
+  font: [10, 48],
+  weight: [100, 900],
+} as const;
+export function clamp(n: number, key: keyof typeof limits) {
+  const [min, max] = limits[key];
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+export function typeStyle({ font, weight }: Settings) {
+  return {
+    fontSize: font,
+    fontWeight: weight,
+    lineHeight: 1.25,
+    letterSpacing: "-0.03em",
+  };
+}
+export function cssFor({ width, wrap, font, padding, weight }: Settings) {
   return [
     "box-sizing: border-box;",
     "display: block;",

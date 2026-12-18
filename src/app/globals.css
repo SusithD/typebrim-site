@@ -1,18 +1,17 @@
 :root {
-  --ink: #101931;
-  --paper: #f5f7fc;
-  --line: #dce2ee;
-  --accent: #3155e7;
-  --muted: #53617b;
+  color-scheme: dark;
+  --ink: #f2f3f5;
+  --muted: #a5a8b1;
+  --paper: #101113;
+  --line: #303238;
+  --accent: #ff905e;
+  --panel: #191b1e;
   --mono: "Geist Mono Variable", monospace;
   --sans: "Geist Variable", Arial, sans-serif;
-  color-scheme: light;
+  --success: #78dcb0;
 }
 * {
   box-sizing: border-box;
-}
-html {
-  scroll-padding-top: 24px;
 }
 body,
 h1,
@@ -24,14 +23,10 @@ figure {
   margin: 0;
 }
 body {
-  background: var(--paper);
+  font: 14px/1.5 var(--sans);
   color: var(--ink);
-  font: 16px/1.5 var(--sans);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
-}
-a {
-  color: inherit;
-  text-underline-offset: 4px;
 }
 button,
 input,
@@ -40,41 +35,58 @@ textarea {
   color: inherit;
 }
 button {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   cursor: pointer;
-  background: none;
   padding: 0;
+  border: 0;
+  background: transparent;
 }
 button:disabled {
-  cursor: default;
   opacity: 0.55;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--accent);
 }
 :focus-visible {
-  outline: 3px solid #3356e4;
-  outline-offset: 4px;
+  outline: 2px solid #ffb287;
+  outline-offset: 3px;
 }
 ::selection {
-  background: #d6e0ff;
-  color: var(--ink);
+  background: #ffad80;
+  color: #151414;
 }
-.skip {
-  position: fixed;
-  left: 12px;
-  top: -100px;
-  background: white;
-  padding: 10px;
-  z-index: 12;
+.skip,
+.visuallyHidden {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .skip:focus {
-  top: 12px;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  top: 10px;
+  left: 6px;
+  background: var(--panel);
+  z-index: 10;
+  padding: 6px;
 }
 .shell {
-  max-width: 1160px;
-  width: calc(100% - 64px);
+  width: min(100% - 64px, 1440px);
   margin: auto;
 }
 .mast {
-  background: white;
+  background: #151619;
   border-bottom: 1px solid var(--line);
   position: relative;
   z-index: 5;
@@ -89,118 +101,131 @@ button:disabled {
   display: flex;
   align-items: center;
 }
-.mast .shell,
-.bottom {
-  justify-content: space-between;
-  min-height: 80px;
-  position: relative;
+.mast .shell {
+  height: 60px;
+  gap: 30px;
 }
 .logo img {
-  max-width: 100%;
+  display: block;
+  width: 118px;
   height: auto;
 }
+.navigation {
+  flex: 1;
+  justify-content: space-between;
+  gap: 12px;
+}
 .mast nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  gap: 34px;
+  gap: 6px;
+  border-left: 1px solid #37383d;
+  padding-left: 22px;
 }
 .mast a,
 .bottom a {
-  font-size: 14px;
-  font-weight: 550;
   text-decoration: none;
+  font-size: 13px;
   white-space: nowrap;
+  font-weight: 500;
 }
 nav a {
   color: var(--muted);
 }
+.mast nav a {
+  padding: 6px 11px;
+  border-radius: 5px;
+}
 nav a:hover,
-nav a[aria-current] {
-  color: var(--accent);
+.mast a:hover {
+  color: white;
+}
+.mast a[aria-current],
+.watch:hover {
+  color: white;
+  background: #2a2c30;
 }
 .watch {
-  background: var(--ink);
-  padding: 11px 18px;
-  color: white;
-  border-radius: 11px;
-  gap: 9px;
-  transition: background 0.2s;
+  gap: 8px;
+  background: #1e2023;
+  border: 1px solid #3b3e43;
+  padding: 7px 12px;
+  border-radius: 6px;
 }
-.watch:hover {
-  background: var(--accent);
+.watch svg {
+  width: 12px;
+  color: var(--accent);
 }
 .menu {
   display: none;
 }
 .bottom {
+  justify-content: space-between;
+  padding: 21px 0;
   border-top: 1px solid var(--line);
-  padding: 32px 0 40px;
+}
+.bottom .logo img {
+  width: 92px;
 }
 .bottom nav {
-  gap: 24px;
+  gap: 22px;
 }
-.bottom .logo {
-  width: 115px;
+@media (max-width: 900px) {
+  .shell {
+    width: calc(100% - 32px);
+  }
 }
 @media (max-width: 800px) {
-  .shell {
-    width: calc(100% - 40px);
+  .navigation {
+    justify-content: flex-end;
   }
   .mast .shell {
-    min-height: 68px;
+    gap: 6px;
+    height: 54px;
   }
-  .mast .logo {
-    width: 118px;
-  }
-  .mast nav {
-    display: none;
-    left: 0;
-    right: 0;
-    top: 100%;
-    padding: 12px;
-    transform: none;
-    background: #fff;
-    border: 1px solid var(--line);
-    box-shadow: 0 12px 40px #162c5618;
-    border-radius: 15px;
-  }
-  .mast nav[data-open="true"] {
-    display: grid;
-    gap: 0;
-  }
-  .mast nav a {
-    padding: 14px;
+  .mast .logo img {
+    width: 104px;
   }
   .menu {
     display: grid;
     place-items: center;
     order: 2;
-    width: 38px;
-    height: 44px;
-    margin-right: -6px;
+    height: 40px;
+    width: 32px;
   }
-  .navigation {
-    gap: 10px;
+  .menu svg {
+    width: 21px;
   }
-  .mast .watch {
-    padding: 9px 12px;
-    font-size: 13px;
-    gap: 6px;
+  .mast nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: #1a1c1f;
+    border: 1px solid var(--line);
+    box-shadow: 0 10px 26px #0006;
+    padding: 8px;
+    border-radius: 8px;
   }
-  .bottom {
-    flex-wrap: wrap;
-    gap: 22px;
+  .mast nav[data-open="true"] {
+    display: grid;
+  }
+  .mast nav a {
+    padding: 12px;
+  }
+  .watch {
+    padding: 6px 9px;
+  }
+  .bottom .logo {
+    display: none;
+  }
+  .bottom nav {
+    width: 100%;
+    justify-content: center;
   }
 }
-@media (max-width: 360px) {
-  .mast .logo {
-    width: 97px;
-  }
-  .mast .watch {
-    padding: 9px;
-  }
-  .navigation {
-    gap: 4px;
+@media (forced-colors: active) {
+  button,
+  a[aria-current] {
+    border: 1px solid ButtonText;
   }
 }

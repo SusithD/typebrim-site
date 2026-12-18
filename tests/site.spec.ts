@@ -144,3 +144,54 @@ test("Unbroken text remains readable when wrapped at minimum width", async ({
     ),
   ).toBe(true);
 });
+
+test("Width handle, exact entry and keyboard produce consistent measurements", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const field = page.getByRole("spinbutton", { name: "Exact width" });
+  const handle = page.getByTestId("width-handle");
+  const rect = await handle.boundingBox();
+  if (!rect) throw Error("Missing resize handle");
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    rect.x + rect.width / 2 + 130,
+    rect.y + rect.height / 2,
+    { steps: 10 },
+  );
+  await page.mouse.up();
+  await expect(page.getByTestId("verdict")).toHaveText("Text fits");
+  await field.fill("220");
+  await field.press("Enter");
+  await expect(page.getByRole("slider")).toHaveValue("220");
+  await page.getByRole("slider").press("ArrowRight");
+  await expect(field).toHaveValue("221");
+  await field.fill("999");
+  await field.blur();
+  await expect(field).toHaveValue("400");
+  await page.getByRole("button", { name: /German compound/ }).click();
+  await expect(page.getByLabel("Label text", { exact: true })).toHaveValue(
+    "Benachrichtigungseinstellungen speichern",
+  );
+  await expect(page.getByLabel("Label text", { exact: true })).toBeFocused();
+  await page.getByLabel("Font size").fill("30");
+  await page.getByLabel("Font weight").fill("500");
+  await page.getByLabel("Side padding").fill("12");
+  await page.getByRole("button", { name: "View CSS" }).click();
+  await expect(page.locator("pre")).toContainText("padding-inline: 12px");
+  await expect(page.locator("pre")).toContainText("500 30px");
+});
+
+test("Desktop inspector and CSS dialog are accessible", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByTestId("verdict")).toContainText("Clipped");
+  for (const view of ["main", "dialog"]) {
+    if (view === "dialog")
+      await page.getByRole("button", { name: "View CSS" }).click();
+    const result = await new AxeBuilder({ page }).analyze();
+    expect(
+      result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+  }
+});
