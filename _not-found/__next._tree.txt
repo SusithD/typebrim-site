@@ -1,4 +1,3 @@
-:HL["/typebrim-site/_next/static/chunks/3luyc7w8g_lgc.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"bIaYu2vEVcBTR8Kf1IuTf","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
+0:{"b":"zJyp6LXW0g6H6_BbfiXWf","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
