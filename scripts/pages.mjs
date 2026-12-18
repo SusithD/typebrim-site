@@ -29,8 +29,46 @@ try {
     execFileSync("git", args, { cwd, env, encoding: "utf8" }).trim();
   stage("read-tree", "--empty");
   stage("add", "--force", "--", ".");
-  const tree = stage("write-tree");
   const parent = git("branch", "-r", "--list", "origin/gh-pages");
+  const manifest = "_next/build-assets.json";
+  const assets = new Set(stage("ls-files", "--", "_next/static").split("\n"));
+  const blob = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+    input: JSON.stringify([...assets]),
+    encoding: "utf8",
+  }).trim();
+  stage("update-index", "--add", "--cacheinfo", "100644", blob, manifest);
+  if (parent) {
+    for (const revision of git("rev-list", "-3", parent).split("\n")) {
+      const files = git(
+        "ls-tree",
+        "-r",
+        "--name-only",
+        revision,
+        "--",
+        "_next",
+      ).split("\n");
+      const previous = files.includes(manifest)
+        ? JSON.parse(git("show", revision + ":" + manifest))
+        : files;
+      for (const path of previous) {
+        if (
+          assets.has(path) ||
+          !/^_next\/static\/[\w/-]+[\w.-]*\.(css|js|woff2)$/.test(path)
+        )
+          continue;
+        stage(
+          "update-index",
+          "--add",
+          "--cacheinfo",
+          "100644",
+          git("rev-parse", revision + ":" + path),
+          path,
+        );
+        assets.add(path);
+      }
+    }
+  }
+  const tree = stage("write-tree");
   const sha = git(
     "commit-tree",
     tree,
